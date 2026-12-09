@@ -8,14 +8,26 @@
   "bin": {
     "mcp-resume": "dist/index.js"
   },
-  "files": ["dist", "templates"],
+  "files": [
+    "dist",
+    "templates"
+  ],
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p ."
   },
-  "keywords": ["mcp", "model-context-protocol", "resume", "ats", "pdf", "ai-tools"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "resume",
+    "ats",
+    "pdf",
+    "ai-tools"
+  ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
     "express": "^4.21.0",
@@ -27,6 +39,7 @@
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
     "@types/pdf-parse": "^1.1.4",
+    "@vitest/coverage-v8": "^2.1.9",
     "tsup": "^8.3.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
