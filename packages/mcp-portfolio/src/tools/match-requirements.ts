@@ -1,4 +1,5 @@
 import profileData from '../data/profile.json' with { type: 'json' };
+import { containsTerm } from '../lib/text.js';
 import type {
   Profile,
   FitAnalysis,
@@ -85,7 +86,7 @@ function matchRequirement(requirement: string): RequirementMatch | null {
 
   // 1. Try exact skill match
   for (const { skill, level } of allSkills) {
-    if (normalized.includes(skill.toLowerCase()) || skill.toLowerCase().includes(normalized)) {
+    if (containsTerm(normalized, skill) || containsTerm(skill, normalized)) {
       const strengthMap: Record<SkillLevel, 'exact' | 'strong' | 'partial'> = {
         expert: 'exact',
         proficient: 'strong',
@@ -116,7 +117,7 @@ function matchRequirement(requirement: string): RequirementMatch | null {
 
   // 2. Try keyword expansion matching
   for (const [keyword, expansions] of Object.entries(KEYWORD_EXPANSIONS)) {
-    if (normalized.includes(keyword)) {
+    if (containsTerm(normalized, keyword)) {
       // Check if any expansion matches a skill
       for (const expansion of expansions) {
         for (const { skill, level } of allSkills) {
@@ -151,7 +152,7 @@ function matchRequirement(requirement: string): RequirementMatch | null {
 
   // 3. Try corpus text search for broader matches
   const words = normalized.split(/\s+/).filter((w) => w.length > 2);
-  const matchedWords = words.filter((word) => corpus.includes(word));
+  const matchedWords = words.filter((word) => containsTerm(corpus, word));
 
   if (matchedWords.length > 0 && matchedWords.length >= words.length * 0.4) {
     // Find which projects or value props relate

@@ -1,3 +1,4 @@
+import { containsTerm } from '../lib/text.js';
 import profileData from '../data/profile.json' with { type: 'json' };
 import type { Profile, SkillLevel, SkillMatch } from '../types.js';
 
@@ -39,6 +40,15 @@ export interface SearchSkillsResult {
   totalMatches: number;
 }
 
+/**
+ * Substring match for queries of 3+ characters ("type" finds "typescript");
+ * whole-word match for shorter ones, so "go" does not find "django".
+ */
+function looselyMatches(candidate: string, query: string): boolean {
+  if (query.length >= 3 && candidate.includes(query)) return true;
+  return containsTerm(query, candidate) || containsTerm(candidate, query);
+}
+
 export function searchSkills(query: string): SearchSkillsResult {
   const normalizedQuery = query.toLowerCase().trim();
   const matches: SkillMatch[] = [];
@@ -58,10 +68,7 @@ export function searchSkills(query: string): SearchSkillsResult {
       }
 
       // Substring match (query is part of skill name or vice versa)
-      if (
-        normalizedSkill.includes(normalizedQuery) ||
-        normalizedQuery.includes(normalizedSkill)
-      ) {
+      if (looselyMatches(normalizedSkill, normalizedQuery)) {
         matches.push({ skill, level, query: normalizedQuery });
         addRelatedSkills(normalizedSkill, relatedSkillsSet, skill);
         continue;
@@ -70,11 +77,7 @@ export function searchSkills(query: string): SearchSkillsResult {
       // Check if query matches any alias of this skill
       const aliases = SKILL_ALIASES[normalizedSkill];
       if (aliases) {
-        const aliasMatch = aliases.some(
-          (alias) =>
-            alias.includes(normalizedQuery) ||
-            normalizedQuery.includes(alias)
-        );
+        const aliasMatch = aliases.some((alias) => looselyMatches(alias, normalizedQuery));
         if (aliasMatch) {
           matches.push({ skill, level, query: normalizedQuery });
           addRelatedSkills(normalizedSkill, relatedSkillsSet, skill);
@@ -86,8 +89,7 @@ export function searchSkills(query: string): SearchSkillsResult {
   // Also check if query matches alias keys pointing to skills we haven't matched yet
   for (const [aliasKey, aliasValues] of Object.entries(SKILL_ALIASES)) {
     if (
-      aliasKey.includes(normalizedQuery) ||
-      normalizedQuery.includes(aliasKey)
+      looselyMatches(aliasKey, normalizedQuery)
     ) {
       for (const relatedAlias of aliasValues) {
         // Find if any profile skill matches this related alias

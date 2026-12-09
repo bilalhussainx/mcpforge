@@ -258,7 +258,7 @@ const NICE_TO_HAVE_INDICATORS = [
   'preferred', 'nice to have', 'nice-to-have', 'bonus', 'plus',
   'desirable', 'ideally', 'advantageous', 'a plus', 'would be nice',
   'optional', 'extra credit', 'not required', 'familiarity with',
-  'exposure to', 'experience with',
+  'exposure to',
 ];
 
 // ────────────────────────────────────────────────────────
@@ -282,14 +282,17 @@ export function extractKeywordsFromText(text: string): string[] {
       }
     } else {
       // For longer terms, simple case-insensitive includes with boundary check
-      const idx = lowerText.indexOf(lowerSkill);
-      if (idx !== -1) {
-        // Verify word boundaries
+      // Check every occurrence: the first hit may sit inside a longer word
+      // ("java" in "javascript") while a later one stands alone.
+      let idx = lowerText.indexOf(lowerSkill);
+      while (idx !== -1) {
         const before = idx > 0 ? lowerText[idx - 1]! : ' ';
         const after = idx + lowerSkill.length < lowerText.length ? lowerText[idx + lowerSkill.length]! : ' ';
         if (isWordBoundary(before) && isWordBoundary(after)) {
           found.add(canonical);
+          break;
         }
+        idx = lowerText.indexOf(lowerSkill, idx + 1);
       }
     }
   }
@@ -345,25 +348,28 @@ export function classifyRequirements(jobText: string): {
   const requiredKeywords = new Set<string>();
   const niceToHaveKeywords = new Set<string>();
 
-  // Track the current context: are we in a "required" or "nice-to-have" section?
-  let currentContext: 'required' | 'nice_to_have' | 'neutral' = 'neutral';
+  // Section context comes from header lines ("Requirements:", "Nice to have").
+  // An indicator inside an ordinary bullet only classifies that one line, so a
+  // phrase like "bonus if you know Go" does not flip the rest of the section.
+  let sectionContext: 'required' | 'nice_to_have' | 'neutral' = 'neutral';
 
   for (const line of lines) {
     const lower = line.toLowerCase();
+    const isNice = NICE_TO_HAVE_INDICATORS.some(ind => lower.includes(ind));
+    const isRequired = !isNice && REQUIRED_INDICATORS.some(ind => lower.includes(ind));
+    const lineIndicator = isNice ? 'nice_to_have' : isRequired ? 'required' : null;
 
-    // Check if this line is a section header that sets context
-    if (REQUIRED_INDICATORS.some(ind => lower.includes(ind))) {
-      currentContext = 'required';
-    }
-    if (NICE_TO_HAVE_INDICATORS.some(ind => lower.includes(ind))) {
-      currentContext = 'nice_to_have';
+    const isBullet = /^[-*\u2022\d]/.test(line);
+    const isHeader = !isBullet && (line.endsWith(':') || line.length <= 40);
+    if (isHeader && lineIndicator) {
+      sectionContext = lineIndicator;
     }
 
-    // Extract keywords from this line
+    const lineContext = lineIndicator ?? sectionContext;
     const lineKeywords = extractKeywordsFromText(line);
 
     for (const kw of lineKeywords) {
-      if (currentContext === 'nice_to_have') {
+      if (lineContext === 'nice_to_have') {
         niceToHaveKeywords.add(kw);
       } else {
         // Default to required if context is required or neutral
