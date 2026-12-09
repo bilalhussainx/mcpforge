@@ -1,7 +1,6 @@
 # MCPForge
 
 [![CI](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml/badge.svg)](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
 **Custom MCP servers that give AI models new capabilities** — resume optimization, portfolio queries, and GitHub intelligence.
