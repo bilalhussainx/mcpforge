@@ -133,21 +133,30 @@ export function detectTechStack(
 // ── Has tests? ─────────────────────────────────────────────────────────────
 
 const TEST_PATTERNS = [
-  /^tests?\//i,
-  /^__tests__\//i,
-  /^spec\//i,
-  /^__spec__\//i,
+  // Test folders at any depth, so monorepos (packages/x/test/) count too
+  /(^|\/)tests?\//i,
+  /(^|\/)__tests__\//i,
+  // spec/ folders count only when they hold code (not api/spec/openapi.yaml)
+  /(^|\/)spec\/.+\.(rb|[jt]sx?|py|go|java|kt|php|cs)$/i,
+  /(^|\/)__spec__\//i,
   /\.test\.[jt]sx?$/,
   /\.spec\.[jt]sx?$/,
   /^test\.[jt]sx?$/,
-  /^cypress\//i,
-  /^e2e\//i,
-  /^playwright\//i,
+  // Python and Go naming conventions
+  /(^|\/)test_[^/]+\.py$/,
+  /_test\.(py|go)$/,
+  /(^|\/)cypress\//i,
+  /(^|\/)e2e\//i,
+  /(^|\/)playwright\//i,
 ];
+
+// Third-party code committed to the repo says nothing about its own tests.
+const VENDORED = /(^|\/)(node_modules|vendor|third_party|bower_components)\//i;
 
 export function hasTests(tree: TreeEntry[]): boolean {
   return tree.some((entry) => {
     const path = entry.path ?? '';
+    if (VENDORED.test(path)) return false;
     return TEST_PATTERNS.some((p) => p.test(path));
   });
 }
