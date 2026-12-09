@@ -56,4 +56,10 @@ describe('matchRequirements', () => {
   it('always returns at most 3 highlights', () => {
     expect(matchRequirements(['Python', 'React', 'LangGraph', 'Solidity']).highlights.length).toBeLessThanOrEqual(3);
   });
+
+  it('matches plural requirements such as "databases" and "APIs"', () => {
+    const analysis = matchRequirements(['Relational databases', 'Designing scalable APIs']);
+    expect(find(analysis, 'Relational databases').matched).toBe(true);
+    expect(find(analysis, 'Designing scalable APIs').matched).toBe(true);
+  });
 });

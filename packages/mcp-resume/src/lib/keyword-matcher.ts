@@ -359,14 +359,17 @@ export function classifyRequirements(jobText: string): {
     const isRequired = !isNice && REQUIRED_INDICATORS.some(ind => lower.includes(ind));
     const lineIndicator = isNice ? 'nice_to_have' : isRequired ? 'required' : null;
 
-    const isBullet = /^[-*\u2022\d]/.test(line);
-    const isHeader = !isBullet && (line.endsWith(':') || line.length <= 40);
+    const lineKeywords = extractKeywordsFromText(line);
+    // Symbol bullets (-, *, +, en/em dash, middle dot, squares, "o ") are list
+    // items. Numbered lines ("2. Nice to have") can still be headers.
+    const isSymbolBullet = /^([-*+>\u2022\u2013\u2014\u00b7\u25aa\u25cf]|o\s)/.test(line);
+    // A header names a section and lists no technologies itself, or ends in ':'.
+    const isHeader = !isSymbolBullet && (line.endsWith(':') || lineKeywords.length === 0);
     if (isHeader && lineIndicator) {
       sectionContext = lineIndicator;
     }
 
     const lineContext = lineIndicator ?? sectionContext;
-    const lineKeywords = extractKeywordsFromText(line);
 
     for (const kw of lineKeywords) {
       if (lineContext === 'nice_to_have') {

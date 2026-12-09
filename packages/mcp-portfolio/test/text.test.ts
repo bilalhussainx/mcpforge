@@ -24,4 +24,10 @@ describe('containsTerm', () => {
   it('returns false for an empty term', () => {
     expect(containsTerm('anything', '  ')).toBe(false);
   });
+
+  it('counts plurals of longer terms but not of short ones', () => {
+    expect(containsTerm('Designing scalable APIs', 'api')).toBe(true);
+    expect(containsTerm('Relational databases', 'database')).toBe(true);
+    expect(containsTerm('it goes fast', 'go')).toBe(false);
+  });
 });

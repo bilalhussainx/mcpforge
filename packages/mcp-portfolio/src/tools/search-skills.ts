@@ -41,18 +41,39 @@ export interface SearchSkillsResult {
 }
 
 /**
- * Substring match for queries of 3+ characters ("type" finds "typescript");
- * whole-word match for shorter ones, so "go" does not find "django".
+ * Languages whose names are prefixes of a different technology. Searching for
+ * one of these must find that exact skill, never the longer one ("java" is not
+ * "javascript").
+ */
+const DISTINCT_NAMES = new Set(['java', 'go', 'c', 'r', 'dart', 'scala']);
+
+/**
+ * Prefix match for queries of 3+ characters ("type" finds "typescript"), unless
+ * the query is itself a distinct language name. Otherwise whole-word match, so
+ * "go" does not find "django".
  */
 function looselyMatches(candidate: string, query: string): boolean {
-  if (query.length >= 3 && candidate.includes(query)) return true;
+  if (query.length >= 3 && !DISTINCT_NAMES.has(query)) {
+    if (candidate.split(/[\s/]+/).some((word) => word.startsWith(query))) return true;
+  }
   return containsTerm(query, candidate) || containsTerm(candidate, query);
+}
+
+/** "reactjs" and "react.js" are common spellings of "react". */
+function queryVariants(query: string): string[] {
+  const variants = [query];
+  const bare = query.replace(/\.?js$/, '');
+  if (bare !== query && bare.length >= 3) variants.push(bare, `${bare}.js`);
+  return variants;
 }
 
 export function searchSkills(query: string): SearchSkillsResult {
   const normalizedQuery = query.toLowerCase().trim();
   const matches: SkillMatch[] = [];
   const relatedSkillsSet = new Set<string>();
+  const variants = queryVariants(normalizedQuery);
+  const matchesQuery = (candidate: string) =>
+    variants.some((v) => candidate === v || looselyMatches(candidate, v));
 
   const levels: SkillLevel[] = ['expert', 'proficient', 'familiar'];
 
@@ -68,7 +89,7 @@ export function searchSkills(query: string): SearchSkillsResult {
       }
 
       // Substring match (query is part of skill name or vice versa)
-      if (looselyMatches(normalizedSkill, normalizedQuery)) {
+      if (matchesQuery(normalizedSkill)) {
         matches.push({ skill, level, query: normalizedQuery });
         addRelatedSkills(normalizedSkill, relatedSkillsSet, skill);
         continue;
@@ -77,7 +98,7 @@ export function searchSkills(query: string): SearchSkillsResult {
       // Check if query matches any alias of this skill
       const aliases = SKILL_ALIASES[normalizedSkill];
       if (aliases) {
-        const aliasMatch = aliases.some((alias) => looselyMatches(alias, normalizedQuery));
+        const aliasMatch = aliases.some((alias) => matchesQuery(alias));
         if (aliasMatch) {
           matches.push({ skill, level, query: normalizedQuery });
           addRelatedSkills(normalizedSkill, relatedSkillsSet, skill);
@@ -88,9 +109,7 @@ export function searchSkills(query: string): SearchSkillsResult {
 
   // Also check if query matches alias keys pointing to skills we haven't matched yet
   for (const [aliasKey, aliasValues] of Object.entries(SKILL_ALIASES)) {
-    if (
-      looselyMatches(aliasKey, normalizedQuery)
-    ) {
+    if (matchesQuery(aliasKey)) {
       for (const relatedAlias of aliasValues) {
         // Find if any profile skill matches this related alias
         for (const level of levels) {

@@ -48,6 +48,13 @@ describe('hasTests', () => {
       expect(hasTests(tree(path))).toBe(false);
     },
   );
+
+  it('ignores vendored code and non-code spec folders', () => {
+    expect(hasTests(tree('vendor/github.com/x/y/tests/z.go', 'src/main.go'))).toBe(false);
+    expect(hasTests(tree('node_modules/lib/test/index.js'))).toBe(false);
+    expect(hasTests(tree('api/spec/openapi.yaml', 'src/main.go'))).toBe(false);
+    expect(hasTests(tree('spec/models/user_spec.rb'))).toBe(true);
+  });
 });
 
 describe('hasCI', () => {

@@ -22,4 +22,15 @@ describe('searchSkills', () => {
   it('returns no matches for an unrelated query', () => {
     expect(searchSkills('underwater basket weaving').totalMatches).toBe(0);
   });
+
+  it('does not return JavaScript or TypeScript for "java"', () => {
+    const skills = searchSkills('java').matches.map((m) => m.skill);
+    expect(skills).not.toContain('JavaScript');
+    expect(skills).not.toContain('TypeScript');
+  });
+
+  it('accepts the "reactjs" and "expressjs" spellings', () => {
+    expect(searchSkills('reactjs').matches.map((m) => m.skill)).toContain('React');
+    expect(searchSkills('expressjs').matches.map((m) => m.skill)).toContain('Express');
+  });
 });

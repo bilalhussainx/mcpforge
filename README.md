@@ -1,7 +1,7 @@
 # MCPForge
 
 [![CI](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml/badge.svg)](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-111%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
 **Custom MCP servers that give AI models new capabilities** — resume optimization, portfolio queries, and GitHub intelligence.
@@ -96,16 +96,16 @@ Every server is tested at two levels: unit tests on the scoring and matching log
 
 ```bash
 npm ci
-npm test               # 111 tests across the 3 servers
+npm test               # 119 tests across the 3 servers
 npm run test:coverage  # with coverage per package
 npm run typecheck
 ```
 
 | Server | Tests | `src/lib` line coverage |
 | --- | --- | --- |
-| mcp-resume | 39 | 80% |
-| mcp-portfolio | 27 | 100% |
-| mcp-github-insights | 45 | 100% |
+| mcp-resume | 42 | 80% |
+| mcp-portfolio | 31 | 100% |
+| mcp-github-insights | 46 | 100% |
 
 CI runs typecheck, tests with coverage and the build on Node 20 and 22 for every push and pull request.
 

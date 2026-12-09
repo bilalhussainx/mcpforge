@@ -97,7 +97,7 @@ function matchRequirement(requirement: string): RequirementMatch | null {
         .filter(
           (p) =>
             p.techStack.some((t) => t.toLowerCase() === skill.toLowerCase()) ||
-            p.description.toLowerCase().includes(skill.toLowerCase())
+            containsTerm(p.description, skill)
         )
         .map((p) => p.name);
 
@@ -121,13 +121,13 @@ function matchRequirement(requirement: string): RequirementMatch | null {
       // Check if any expansion matches a skill
       for (const expansion of expansions) {
         for (const { skill, level } of allSkills) {
-          if (skill.toLowerCase() === expansion || skill.toLowerCase().includes(expansion)) {
+          if (containsTerm(skill, expansion)) {
             const projectEvidence = profile.projects
               .filter(
                 (p) =>
-                  p.techStack.some((t) => t.toLowerCase().includes(expansion)) ||
-                  p.relevantFor.some((r) => r.toLowerCase().includes(keyword)) ||
-                  p.description.toLowerCase().includes(keyword)
+                  p.techStack.some((t) => containsTerm(t, expansion)) ||
+                  p.relevantFor.some((r) => containsTerm(r, keyword)) ||
+                  containsTerm(p.description, keyword)
               )
               .map((p) => p.name);
 
@@ -159,11 +159,11 @@ function matchRequirement(requirement: string): RequirementMatch | null {
     const relevantProjects = profile.projects.filter((p) => {
       const projectText =
         `${p.description} ${p.outcomes} ${p.techStack.join(' ')} ${p.relevantFor.join(' ')}`.toLowerCase();
-      return matchedWords.some((w) => projectText.includes(w));
+      return matchedWords.some((w) => containsTerm(projectText, w));
     });
 
     const relevantValueProps = profile.valueProps.filter((vp) =>
-      matchedWords.some((w) => vp.toLowerCase().includes(w))
+      matchedWords.some((w) => containsTerm(vp, w))
     );
 
     const evidenceParts: string[] = [];
@@ -200,13 +200,13 @@ function generateGapMitigation(requirement: string): string {
   if (normalized.includes('team') || normalized.includes('leadership') || normalized.includes('management')) {
     return 'Demonstrated technical leadership as sole developer on multiple complex projects (EssayMentor, CoreZenith, MCPForge). Strong collaboration at Penomo Protocol.';
   }
-  if (normalized.includes('deploy') || normalized.includes('ci') || normalized.includes('cd') || normalized.includes('devops')) {
+  if (normalized.includes('deploy') || containsTerm(normalized, 'ci') || containsTerm(normalized, 'cd') || normalized.includes('ci/cd') || normalized.includes('devops')) {
     return 'Familiar with Docker and AWS. Deployed multiple production applications. Strong fundamentals enable rapid upskilling in DevOps tooling.';
   }
-  if (normalized.includes('mobile') || normalized.includes('ios') || normalized.includes('android') || normalized.includes('react native')) {
+  if (normalized.includes('mobile') || containsTerm(normalized, 'ios') || normalized.includes('android') || normalized.includes('react native')) {
     return 'Deep React expertise transfers directly to React Native. Strong JavaScript/TypeScript foundation makes mobile transition straightforward.';
   }
-  if (normalized.includes('java') || normalized.includes('c#') || normalized.includes('c++') || normalized.includes('.net')) {
+  if (containsTerm(normalized, 'java') || normalized.includes('c#') || normalized.includes('c++') || normalized.includes('.net')) {
     return 'Harvard CS provides strong language-agnostic fundamentals. TypeScript experience with strict typing maps well to statically-typed languages.';
   }
 

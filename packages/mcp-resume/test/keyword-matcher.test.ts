@@ -107,4 +107,24 @@ describe('classifyRequirements section handling', () => {
     expect(result.required_skills).toEqual(['React']);
     expect(result.nice_to_have).toEqual(['Svelte', 'Vue']);
   });
+
+  it('treats a long header with no technologies as a nice-to-have section', () => {
+    const result = classifyRequirements(
+      'Requirements:\n- React\nBonus points if you have experience with any of the following\n- Kubernetes\n- GraphQL',
+    );
+    expect(result.required_skills).toEqual(['React']);
+    expect(result.nice_to_have).toEqual(['GraphQL', 'Kubernetes']);
+  });
+
+  it('treats a numbered "2. Nice to have" line as a header', () => {
+    const result = classifyRequirements('1. Requirements\n- Python\n2. Nice to have\n- Rust');
+    expect(result.required_skills).toEqual(['Python']);
+    expect(result.nice_to_have).toEqual(['Rust']);
+  });
+
+  it('keeps an inline "is a plus" on an en-dash bullet to that line', () => {
+    const result = classifyRequirements('Requirements:\n\u2013 Go is a plus\n\u2013 Python\n\u2013 AWS');
+    expect(result.required_skills).toEqual(['AWS', 'Python']);
+    expect(result.nice_to_have).toEqual(['Go']);
+  });
 });
