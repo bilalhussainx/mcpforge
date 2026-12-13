@@ -15,7 +15,9 @@
     "dev:servers": "concurrently \"npm run dev:portfolio\" \"npm run dev:resume\" \"npm run dev:github\"",
     "dev": "concurrently \"npm run dev:servers\" \"npm run dev:demo\"",
     "build": "npm run build --workspaces",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

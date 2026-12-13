@@ -113,15 +113,15 @@ export async function getContributionStats(
   // ── Top repos (by stars) ─────────────────────────────────────────────────
 
   const topRepos: TopRepo[] = [...repos]
-    .sort((a, b) => b.stargazers_count - a.stargazers_count)
+    .sort((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0))
     .slice(0, 10)
     .map((r) => ({
       name: r.name,
       fullName: r.full_name,
       description: r.description,
-      language: r.language,
-      stars: r.stargazers_count,
-      forks: r.forks_count,
+      language: r.language ?? null,
+      stars: r.stargazers_count ?? 0,
+      forks: r.forks_count ?? 0,
       url: r.html_url,
     }));
 

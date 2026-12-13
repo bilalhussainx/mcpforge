@@ -11,7 +11,7 @@ import { checkDependencyHealth } from './tools/check-dependency-health.js';
 function formatError(error: unknown): string {
   if (error instanceof Error) {
     // Octokit / GitHub API errors often carry a `status` property
-    const status = (error as Record<string, unknown>)['status'];
+    const status = (error as unknown as Record<string, unknown>)['status'];
     if (status === 404) {
       return 'Not found. Please check the owner/repo/username is correct.';
     }

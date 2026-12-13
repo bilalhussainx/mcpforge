@@ -1,8 +1,11 @@
 # MCPForge
 
+[![CI](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml/badge.svg)](https://github.com/bilalhussainx/mcpforge/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+
 **Custom MCP servers that give AI models new capabilities** — resume optimization, portfolio queries, and GitHub intelligence.
 
-3 published MCP servers + 1 demo web app with live protocol inspector.
+3 MCP servers (13 tools, 2 resources) + 1 demo web app with a live protocol inspector.
 
 ## Architecture
 
@@ -85,6 +88,25 @@ npm run dev:github       # port 3003
 # Start the demo app
 npm run dev:demo         # port 3000
 ```
+
+## Tests
+
+Every server is tested at two levels: unit tests on the scoring and matching logic, and protocol tests that start the server in-process and talk to it through a real MCP client (`listTools`, `callTool`, `readResource`). GitHub and PDF libraries are mocked, so the suite runs offline with no API keys.
+
+```bash
+npm ci
+npm test               # 119 tests across the 3 servers
+npm run test:coverage  # with coverage per package
+npm run typecheck
+```
+
+| Server | Tests | `src/lib` line coverage |
+| --- | --- | --- |
+| mcp-resume | 42 | 80% |
+| mcp-portfolio | 31 | 100% |
+| mcp-github-insights | 46 | 100% |
+
+CI runs typecheck, tests with coverage and the build on Node 20 and 22 for every push and pull request.
 
 ## Environment Variables
 
